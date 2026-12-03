@@ -1,11 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculador de Fruta Nutrisco</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
-<style>
-/* Layout: una columna en móvil; en tablet horizontal, controles fijos a la izquierda y resultados a la derecha. Naranja Nutrisco como color protagonista. */
+<link data-app="1" rel="preconnect" href="https://fonts.googleapis.com">
+<link data-app="1" rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link data-app="1" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style data-app="1">
+/* Layout: franja compacta de rendimiento arriba; matriz comparativa con etiquetas fijas a la izquierda y frutas en columnas; RESUMEN debajo. Naranja Nutrisco protagonista. */
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
@@ -14,12 +17,12 @@
   --ink-2: #566377;
   --line: #dfe3ea;
   --navy: #0f2540;
-  --navy-ink: #ffffff;
   --navy-soft: #b4c2d6;
   --brand: #ea580c;
   --orange: #f36f21;
   --orange-strong: #c2480a;
   --orange-bg: #ffefe3;
+  --orange-line: #f9c7a3;
   --good: #0b7a55;
   --good-bg: #e1f5ec;
   --amber: #8a5a00;
@@ -35,7 +38,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0c1626; --surface: #14233a; --surface-2: #1b2d48; --ink: #eef2f8; --ink-2: #9fb0c7;
     --line: #2a3f5f; --navy: #0a1424; --navy-soft: #9fb0c7;
-    --orange: #ff8a3d; --orange-strong: #ffa062; --orange-bg: #3b2111;
+    --orange: #ff8a3d; --orange-strong: #ffa062; --orange-bg: #3b2111; --orange-line: #7a4219;
     --good: #46d9a1; --good-bg: #0f3a31;
     --amber: #f5c75a; --amber-bg: #3a2f0c; --amber-line: #7a621a;
     --bar-sales: #6e93cc; --bar-actual: #6d7f9c; --bar-nutrisco: #ff8a3d;
@@ -45,85 +48,119 @@
 :root[data-theme="dark"] {
   --bg: #0c1626; --surface: #14233a; --surface-2: #1b2d48; --ink: #eef2f8; --ink-2: #9fb0c7;
   --line: #2a3f5f; --navy: #0a1424; --navy-soft: #9fb0c7;
-  --orange: #ff8a3d; --orange-strong: #ffa062; --orange-bg: #3b2111;
+  --orange: #ff8a3d; --orange-strong: #ffa062; --orange-bg: #3b2111; --orange-line: #7a4219;
   --good: #46d9a1; --good-bg: #0f3a31;
   --amber: #f5c75a; --amber-bg: #3a2f0c; --amber-line: #7a621a;
   --bar-sales: #6e93cc; --bar-actual: #6d7f9c; --bar-nutrisco: #ff8a3d;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
-button, input { font: inherit; color: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--brand); }
+button, input, select { font: inherit; color: inherit; }
 .num { font-variant-numeric: tabular-nums; }
+.wrapin { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
-/* Header */
+/* Header + pestañas superiores */
 .top { background: var(--brand); color: #fff; }
-.top-in { max-width: 1080px; margin: 0 auto; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.brand { font-family: var(--font-display); font-weight: 800; font-size: 21px; letter-spacing: .01em; }
-.brand small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 12.5px; color: rgba(255,255,255,.92); letter-spacing: 0; margin-top: 1px; }
-.chip { font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.2); color: #fff; white-space: nowrap; }
+.top .wrapin { padding-block: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: .01em; line-height: 1.1; }
+.brand small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 12px; color: rgba(255,255,255,.92); letter-spacing: 0; margin-top: 2px; }
+.tablist { display: flex; gap: 6px; }
+.tab { border: 0; background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; min-height: 40px; padding: 0 16px; font-family: var(--font-display); font-weight: 700; font-size: 14px; cursor: pointer; }
+.tab[aria-selected="true"] { background: #fff; color: var(--orange-strong); }
+:root[data-theme="dark"] .tab[aria-selected="true"] { color: #c2480a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab[aria-selected="true"] { color: #c2480a; } }
+.tab .short { display: none; }
+@media (max-width: 520px) { .tab .long { display: none; } .tab .short { display: inline; } .tab { padding: 0 14px; } }
 
-.page { max-width: 1080px; margin: 0 auto; padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) {
-  .page { grid-template-columns: 350px minmax(0, 1fr); align-items: start; gap: 20px; }
-  .controls { position: sticky; top: 16px; }
+/* Franja compacta: preparación y rendimiento */
+.prep { background: var(--orange-bg); border-bottom: 1.5px solid var(--orange-line); }
+@media (min-width: 700px) { .prep { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; } }
+.prep .wrapin { padding-block: 8px; display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+.prep-fields { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; }
+.mini { display: flex; align-items: center; gap: 6px; }
+.mini label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.mini .inp { height: 38px; width: 92px; padding: 0 9px; border-radius: 9px; }
+.mini .inp input { font-size: 16px; }
+.prep-res { margin-left: auto; text-align: right; line-height: 1.2; }
+.pr-big { font-family: var(--font-display); font-weight: 800; font-size: 17px; }
+.pr-big em { font-style: normal; color: var(--orange-strong); font-size: 22px; }
+.pr-sub { font-size: 12px; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .prep-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .mini { flex-direction: column; align-items: stretch; gap: 2px; }
+  .mini label { font-size: 11px; }
+  .mini .inp { width: 100%; }
+  .prep-res { margin-left: 0; text-align: left; width: 100%; display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
+  .pr-big { font-size: 15px; }
+  .pr-big em { font-size: 19px; }
 }
-.col { display: grid; gap: 16px; min-width: 0; }
 
+.panel { padding-block: 16px 48px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.panel > *, .resumen > * { min-width: 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
 .h { font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 12px; }
 
-/* Controls */
-.group { display: grid; gap: 12px; }
-.group + .group { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
-.group-t { font-family: var(--font-display); font-weight: 700; font-size: 14px; margin: 0; }
-.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.field label { font-weight: 500; font-size: 14px; min-width: 0; }
-.field label em { font-style: normal; display: block; font-size: 12px; color: var(--ink-2); font-weight: 400; }
-.inp { display: flex; align-items: center; gap: 4px; background: var(--surface-2); border: 2px solid transparent; border-radius: 10px; padding: 0 12px; height: 46px; width: 138px; flex: none; }
-.inp:focus-within { border-color: var(--brand); background: var(--surface); }
-.inp input { border: 0; background: transparent; outline: 0; width: 100%; min-width: 0; text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 18px; padding: 0; }
+/* Inputs */
+.inp { display: flex; align-items: center; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 10px; padding: 0 12px; height: 46px; width: 138px; flex: none; }
+.inp.full { width: 100%; }
+.inp:focus-within { border-color: var(--brand); }
+.inp input { border: 0; background: transparent; outline: 0; width: 100%; min-width: 0; text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 17px; padding: 0; }
 .inp span { color: var(--ink-2); font-size: 13px; font-weight: 500; }
-.field.nut .inp { background: var(--orange-bg); }
-.field.nut .inp:focus-within { background: var(--surface); }
-input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.netbox { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--orange-bg); border-radius: 10px; padding: 8px 12px; font-size: 13px; color: var(--ink-2); }
-.netbox b { font-family: var(--font-display); font-size: 16px; color: var(--orange-strong); }
-.yield { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
-.yield .y1 { font-size: 14px; color: var(--ink); }
-.yield b { font-family: var(--font-display); color: var(--orange-strong); }
-.yield .y2 { margin-top: 3px; }
-.volume { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; color: var(--ink-2); }
-.volume b { color: var(--ink); font-family: var(--font-display); }
+.sel, .txt { width: 100%; height: 46px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 10px; font-weight: 600; font-size: 16px; min-width: 0; }
+.sel:focus, .txt:focus { outline: 0; border-color: var(--brand); }
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 
-/* KPI: margen */
-.mg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.mg-col { border-radius: 12px; padding: 12px; background: var(--surface-2); min-width: 0; }
-.mg-col.nut { background: var(--orange-bg); }
-.mg-col .who { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-.mg-col.nut .who { color: var(--orange-strong); }
-.mg-col .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 8.5vw, 44px); line-height: 1.05; margin: 4px 0 8px; letter-spacing: -.02em; }
-.mg-col.nut .big { color: var(--orange-strong); }
-.meter { height: 8px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
-.meter i { display: block; height: 100%; border-radius: 8px; background: var(--bar-actual); }
-.mg-col.nut .meter i { background: var(--orange); }
-.mg-col .sub { font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
-.verdict { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--good-bg); color: var(--good); font-weight: 600; font-size: 14px; }
-.verdict.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
-.verdict svg { flex: none; margin-top: 2px; }
+/* Matriz comparativa */
+.mxwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); -webkit-overflow-scrolling: touch; }
+table.mx { border-collapse: separate; border-spacing: 0; table-layout: auto; width: 100%; font-size: 14px; }
+.mx th, .mx td { padding: 8px; border-top: 1px solid var(--line); text-align: center; vertical-align: middle; background: var(--surface); }
+.mx tr:first-child > * { border-top: 0; }
+.mx .lab { position: sticky; left: 0; z-index: 2; text-align: left; font-weight: 600; font-size: 13px; border-right: 1px solid var(--line); box-shadow: 4px 0 6px -4px rgba(15,37,64,.18); }
+.mx .lab small { display: block; font-weight: 400; color: var(--ink-2); font-size: 11.5px; line-height: 1.25; margin-top: 1px; }
+.mx .colh { padding: 8px 6px; }
+.mx td, .mx th:not(.lab) { min-width: 145px; }
+.mx .lab { min-width: 128px; max-width: 160px; }
+.mx th.addcol, .mx td.addfill { min-width: 64px; width: 64px; }
+.mx td.addfill { background: var(--surface-2); border-left: 1px dashed var(--line); }
+.mx td.tot, .mx th.tot { min-width: 110px; }
+.colh-in { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 4px; align-items: center; }
+.colh-in .sel { height: 40px; font-size: 15px; padding: 0 6px; }
+.xbtn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); font-size: 18px; line-height: 1; color: var(--ink-2); cursor: pointer; padding: 0; }
+.xbtn:hover { color: var(--orange-strong); border-color: var(--orange-strong); }
+.addcol { background: var(--surface-2) !important; vertical-align: top !important; border-left: 1px dashed var(--line); padding: 10px 6px !important; }
+.addbtn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--brand); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 0 3px; }
+.mx .inp { height: 42px; width: 100%; padding: 0 9px; }
+.mx td.nut { background: var(--orange-bg); }
+.mx td.nut .inp { border-color: var(--orange-line); }
+.mx tr.hl th, .mx tr.hl td { background: var(--orange-bg); border-top: 1.5px solid var(--orange-line); border-bottom: 1.5px solid var(--orange-line); }
+.mx tr.sep th, .mx tr.sep td { height: 10px; padding: 0; background: var(--surface-2); }
+.mx tr.big th, .mx tr.big td { background: color-mix(in srgb, var(--orange-bg) 55%, var(--surface)); padding-block: 12px; }
+.v { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: -.01em; line-height: 1.15; }
+.v small { display: block; font-family: var(--font-body); font-size: 11.5px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; margin-top: 2px; }
+.v.nutc { color: var(--orange-strong); }
+.v.good { color: var(--good); }
+.v.warn { color: var(--amber); }
+.badge { display: inline-flex; align-items: center; justify-content: center; min-width: 70px; height: 54px; padding: 0 14px; border-radius: 999px; background: var(--brand); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -.01em; }
+.badge.ok { background: var(--good); }
+.tot { border-left: 1.5px solid var(--line); font-weight: 700; }
+.mx td.tot { background: var(--surface-2); }
+.mx thead th.tot { background: var(--surface-2); }
 
-/* KPI: diferencia por vaso */
-.diff { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.diff .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(44px, 13vw, 68px); line-height: 1; letter-spacing: -.03em; color: var(--orange-strong); }
-.diff .lbl { color: var(--ink-2); font-size: 14px; max-width: 24ch; }
-.pvp-bar { position: relative; height: 14px; border-radius: 8px; background: var(--surface-2); margin: 14px 0 6px; }
-.pvp-bar i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 4px; border-radius: 8px; background: var(--orange); }
-.pvp-legend { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
-.diff-note { margin: 10px 0 0; font-size: 14px; }
-.diff-note b { font-family: var(--font-display); }
+/* RESUMEN */
+.resumen { border-top: 3px solid var(--brand); padding-top: 14px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.res-t { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: .06em; margin: 0; color: var(--orange-strong); }
+.bpc { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.bpc label { font-weight: 600; font-size: 14px; }
+.bpc .inp { width: 150px; height: 42px; }
+.bpc small { color: var(--ink-2); font-size: 12.5px; flex: 1 1 200px; }
+.res-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .res-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.venta-note { font-size: 13.5px; color: var(--ink-2); margin: 0; }
+.venta-note b { color: var(--ink); }
 
-/* KPI: cierre */
-.close { background: var(--navy); color: #fff; border-color: transparent; }
+.close { background: var(--navy); color: #fff; border-color: transparent; border-radius: 16px; padding: 16px; }
 .close .h { color: var(--navy-soft); }
 .close-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .close .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(52px, 16vw, 84px); line-height: 1; color: #ff8a3d; letter-spacing: -.03em; }
@@ -134,109 +171,193 @@ input:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visibl
 .close.warn { background: var(--amber-bg); color: var(--ink); border: 1px solid var(--amber-line); }
 .close.warn .h { color: var(--amber); }
 .close.warn .how { border-color: var(--amber-line); color: var(--ink-2); }
+.note { background: var(--surface-2); border-radius: 12px; padding: 12px; font-size: 14px; color: var(--ink-2); }
+.verdict { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--good-bg); color: var(--good); font-weight: 600; font-size: 14px; }
+.verdict.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+.verdict svg { flex: none; margin-top: 2px; }
 
-/* Resumen */
-.venta { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
-.venta .v-l { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-.venta .v-n { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 8vw, 38px); line-height: 1.1; letter-spacing: -.02em; margin: 2px 0 4px; }
-.venta .v-d { font-size: 13.5px; color: var(--ink-2); }
-.venta .v-d b { color: var(--ink); font-weight: 600; }
 .chart { width: 100%; height: auto; display: block; }
 .chart text { font-family: var(--font-body); fill: var(--ink-2); }
 .chart .val { font-family: var(--font-display); font-weight: 700; font-size: 13.5px; fill: var(--ink); }
 .chart .nm { font-size: 11.5px; fill: var(--ink); font-weight: 500; }
 .chart .pc { font-size: 11px; }
 .chart .axis { stroke: var(--line); stroke-width: 1.5; }
-.table-wrap { overflow-x: auto; margin-top: 12px; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { padding: 9px 6px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; white-space: normal; padding-left: 0; }
-td:last-child, th:last-child { padding-right: 0; }
-thead th { border-top: 0; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
-td.nutc, th.nutc { color: var(--orange-strong); font-weight: 700; }
-tr.base td { font-weight: 600; background: var(--surface-2); }
-tr.base td:first-child { padding-left: 8px; border-radius: 8px 0 0 8px; }
-tr.base td:last-child { padding-right: 8px; border-radius: 0 8px 8px 0; }
-tr.base td small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-2); }
-tr.hl td { font-weight: 700; background: var(--orange-bg); }
-tr.hl td:first-child { padding-left: 8px; border-radius: 8px 0 0 8px; }
-tr.hl td:last-child { padding-right: 8px; border-radius: 0 8px 8px 0; }
 
+/* Botones */
 .actions { display: grid; gap: 10px; }
-.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border-radius: 14px; border: 0; background: var(--brand); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 17px; cursor: pointer; text-decoration: none; padding: 12px 16px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border-radius: 14px; border: 0; background: var(--brand); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 17px; cursor: pointer; text-decoration: none; padding: 12px 16px; text-align: center; }
 .btn:active { transform: translateY(1px); }
 .btn.done { background: #0b7a55; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); min-height: 46px; font-size: 15px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
 .preview summary { cursor: pointer; color: var(--ink-2); font-size: 13.5px; padding: 6px 0; }
 .preview textarea { width: 100%; min-height: 320px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 12px; font-family: var(--font-body); font-size: 13.5px; line-height: 1.5; resize: vertical; }
-.foot { font-size: 12px; color: var(--ink-2); margin: 2px 0 0; }
+.foot { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: no-preference) {
-  .meter i, .pvp-bar i { transition: width .25s ease; }
-  .btn { transition: background .2s; }
+
+/* Mantenedor */
+.fhead { display: none; }
+.frow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.frow .txt { grid-column: 1 / -1; }
+.frow .x { grid-column: 1 / -1; height: 40px; }
+.x { border: 1.5px solid var(--line); background: transparent; border-radius: 10px; height: 46px; padding: 0 12px; font-weight: 600; font-size: 13.5px; color: var(--ink-2); cursor: pointer; }
+.x:hover { border-color: var(--orange-strong); color: var(--orange-strong); }
+@media (min-width: 720px) {
+  .fhead, .frow { display: grid; grid-template-columns: minmax(0, 1.6fr) 170px 140px 96px; gap: 10px; align-items: center; }
+  .fhead { font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding-bottom: 6px; }
+  .frow .txt, .frow .x { grid-column: auto; }
+  .frow .x { height: 46px; }
 }
+.status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
+.status.ok { background: var(--good-bg); color: var(--good); }
+.status.pend { background: var(--amber-bg); color: var(--amber); }
+.steps { margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: background .2s; } }
 </style>
 
+</head>
+<body>
 <div id="root"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
-<script>
+<script data-app="1" src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script data-app="1" src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script data-app="1" src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script data-app="1" id="app-main">
+/* =====================================================================
+   CATÁLOGO OFICIAL DE FRUTAS (precios netos Nutrisco, $/kg, ejemplo)
+   Este bloque lo reemplaza automáticamente el botón
+   "Descargar versión actualizada (.html)" de la pestaña 3.
+   ===================================================================== */
+// @@FRUITS_START (no editar a mano: lo reescribe el botón de descarga)
+const DEFAULT_FRUITS = [
+  { id: "frutilla", nombre: "Frutilla", precio: 3600, activa: true },
+  { id: "mango", nombre: "Mango", precio: 3600, activa: true },
+  { id: "frambuesa", nombre: "Frambuesa", precio: 6900, activa: true },
+  { id: "maracuya", nombre: "Maracuyá", precio: 4200, activa: true },
+  { id: "pina", nombre: "Piña", precio: 2500, activa: true },
+  { id: "arandano", nombre: "Arándano", precio: 7500, activa: true },
+];
+// @@FRUITS_END
+
 const { useState, useEffect, useRef } = React;
 const html = htm.bind(React.createElement);
 
 /* ---------- Formato (es-CL) ---------- */
 const group = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-const fmt = (n) => { const r = Math.round(n); return (r < 0 ? "-" : "") + group(String(Math.abs(r))); };
+const fin = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);   // nunca NaN / Infinity
+const fmt = (n) => { const r = Math.round(fin(n)); return (r < 0 ? "-" : "") + group(String(Math.abs(r))); };
 const fmtDec = (n, max = 2) => {
   const k = Math.pow(10, max);
-  const p = String(Math.round(n * k) / k).split(".");
+  const p = String(Math.round(fin(n) * k) / k).split(".");
   return group(p[0]) + (p[1] ? "," + p[1] : "");
 };
-const clp = (n) => (Math.round(n) < 0 ? "-$" : "$") + fmt(Math.abs(n));
-const pct = (x) => (x * 100).toFixed(1).replace(".", ",") + "%";
-const pts = (x) => (x * 100).toFixed(1).replace(".", ",") + " pts";
+const clp = (n) => (Math.round(fin(n)) < 0 ? "-$" : "$") + fmt(Math.abs(fin(n)));
+const sclp = (n) => (Math.round(fin(n)) > 0 ? "+" : "") + clp(n);
+const pct = (x) => (fin(x) * 100).toFixed(1).replace(".", ",") + "%";
+const pts = (x) => (fin(x) > 0 ? "+" : fin(x) < 0 ? "-" : "") + Math.abs(fin(x) * 100).toFixed(1).replace(".", ",") + " pts";
 
-/* ---------- Lógica ---------- */
+/* ---------- Catálogo: persistencia local y exportación ---------- */
+const LS_KEY = "nutrisco_catalogo_v3";
+const sigOf = (list) => {
+  const str = JSON.stringify(list.map((f) => [f.id, f.nombre, Math.round(Number(f.precio) || 0), !!f.activa]));
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return String(h >>> 0);
+};
+const DEFAULT_SIG = sigOf(DEFAULT_FRUITS);
+
+function loadCatalog() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const o = JSON.parse(raw);
+      // Si el catálogo oficial cambió (archivo nuevo en GitHub), se descarta la edición local vieja.
+      if (o && o.baseSig === DEFAULT_SIG && Array.isArray(o.fruits)) return o.fruits.map((f) => ({ ...f, precio: Number(f.precio) || 0 }));
+      localStorage.removeItem(LS_KEY);
+    }
+  } catch (e) {}
+  return DEFAULT_FRUITS.map((f) => ({ ...f }));
+}
+function saveCatalog(list) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ baseSig: DEFAULT_SIG, fruits: list })); } catch (e) {}
+}
+function clearSavedCatalog() { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+
+const q = (s) => JSON.stringify(String(s)).replace(/</g, "\\u003c");
+function fruitsToSource(list) {
+  return list.map((f) => `  { id: ${q(f.id)}, nombre: ${q(f.nombre)}, precio: ${Math.max(0, Math.round(Number(f.precio) || 0))}, activa: ${f.activa ? "true" : "false"} },`).join("\n");
+}
+function replaceFruitsInSource(src, list) {
+  const re = new RegExp("(// @@FRUITS_" + "START[^\\n]*\\n" + "const DEFAULT_FRUITS = \\[\\n)[\\s\\S]*?(\\n\\];\\n// @@FRUITS_" + "END)");
+  if (!re.test(src)) return null;
+  return src.replace(re, (m, a, b) => a + fruitsToSource(list) + b);
+}
+function buildStandaloneHtml(list) {
+  const clone = document.documentElement.cloneNode(true);
+  const root = clone.querySelector("#root");
+  if (root) root.innerHTML = "";
+  clone.removeAttribute("data-theme");
+  clone.removeAttribute("style");
+  clone.setAttribute("lang", "es");
+  const body = clone.querySelector("body");
+  if (body) { body.removeAttribute("style"); body.removeAttribute("class"); }
+  clone.querySelectorAll("head > *, body > *").forEach((el) => {
+    const keepMeta = el.tagName === "META" && (el.hasAttribute("charset") || el.getAttribute("name") === "viewport");
+    if (el.id === "root" || el.tagName === "TITLE" || el.hasAttribute("data-app") || keepMeta) return;
+    el.remove();
+  });
+  const main = clone.querySelector("#app-main");
+  if (!main) return null;
+  const next = replaceFruitsInSource(main.textContent, list);
+  if (next === null) return null;
+  main.textContent = next;
+  return "<!DOCTYPE html>\n" + clone.outerHTML;
+}
+
+
+/* ---------- Lógica de cálculo ---------- */
 const IVA = 1.19;
 const DIAS_MES = 30;
+const MAX_FRUTAS = 4;
 
-function calc(s) {
-  const ml = Math.max(1, s.ml);
-  const pulpa = Math.max(0.01, s.pulpa);
-  const agua = Math.max(0, s.agua);
-  const kgCaja = Math.max(1, s.kgCaja);
+function calcAll(s) {
+  // Entradas vacías o inválidas valen 0; los divisores usan un mínimo seguro.
+  const kgBolsa = Math.max(0.1, fin(s.kgBolsa));
+  const agua = Math.max(0, fin(s.agua));
+  const ml = Math.max(1, fin(s.ml));
+  const bpc = Math.max(1, fin(s.bolsasCaja));
 
-  // Rendimiento automático: receta de pulpa + agua
-  const volMl = pulpa * 1000 + agua * 1000;
-  const vasosReceta = volMl / ml;
-  const vpk = vasosReceta / pulpa;
+  const volMl = kgBolsa * 1000 + agua * 1000;
+  const vasosBolsa = volMl / ml;
+  const vpk = vasosBolsa / kgBolsa;
 
-  const pvpNeto = s.pvp / IVA;
-  const costoVasoA = s.pA / vpk;
-  const costoVasoN = s.pN / vpk;
-  const mgA = pvpNeto - costoVasoA;
-  const mgN = pvpNeto - costoVasoN;
-  const mgAp = pvpNeto > 0 ? mgA / pvpNeto : 0;
-  const mgNp = pvpNeto > 0 ? mgN / pvpNeto : 0;
-  const difVaso = costoVasoN - costoVasoA;
-
-  const cajas = s.frutas * s.cajasFruta;
-  const kilos = cajas * kgCaja;
-  const vasos = kilos * vpk;
-
-  const sobre = difVaso * vasos;
-  const costoA = s.pA * kilos;
-  const costoN = s.pN * kilos;
-  const venta = pvpNeto * vasos;
-
-  let be = 0;
-  if (sobre > 0 && mgN > 0) be = Math.ceil(sobre / mgN - 1e-9);
+  const rows = s.cols.map((f) => {
+    const pA = Math.max(0, fin(f.pA)), pN = Math.max(0, fin(f.pN)), pvp = Math.max(0, fin(f.pvp));
+    const cajas = Math.max(0, fin(f.cajas));
+    const bolsas = cajas * bpc;
+    const kilos = bolsas * kgBolsa;
+    const vasos = bolsas * vasosBolsa;
+    const pvpNeto = pvp / IVA;
+    const cvA = pA / vpk, cvN = pN / vpk;           // costo neto por vaso
+    const mgA = pvpNeto - cvA, mgN = pvpNeto - cvN;     // margen $ por vaso
+    const mgAp = pvpNeto > 0 ? mgA / pvpNeto : 0;
+    const mgNp = pvpNeto > 0 ? mgN / pvpNeto : 0;
+    const costoA = pA * kilos, costoN = pN * kilos;
+    return { ...f, pA, pN, pvp, cajas, bolsas, kilos, vasos, pvpNeto, cvA, cvN, mgA, mgN, mgAp, mgNp, dif: cvN - cvA,
+             venta: pvpNeto * vasos, costoA, costoN, sobre: costoN - costoA };
+  });
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+  const kilos = sum("kilos"), vasos = sum("vasos"), costoA = sum("costoA"), costoN = sum("costoN"), cajas = sum("cajas"), venta = sum("venta");
+  const sobre = costoN - costoA;
+  const mgN = vasos > 0 ? (venta - costoN) / vasos : 0;   // margen $ promedio ponderado por vaso con Nutrisco
+  const mgNp = venta > 0 ? (venta - costoN) / venta : 0;
+  const difVaso = vasos > 0 ? sobre / vasos : 0;
+  const showBE = sobre > 0 && mgN > 0;
+  const be = showBE ? Math.ceil(sobre / mgN - 1e-9) : 0;
   const beDia = Math.floor(be / DIAS_MES) + 1;
 
-  return { ml, pulpa, agua, kgCaja, volMl, vasosReceta, vpk, pvpNeto, costoVasoA, costoVasoN, mgA, mgN, mgAp, mgNp,
-           difVaso, cajas, kilos, vasos, sobre, costoA, costoN, venta, be, beDia };
+  return { kgBolsa, agua, ml, bpc, volMl, vasosBolsa, vpk, rows, cajas, kilos, vasos, costoA, costoN, venta,
+           sobre, mgN, mgNp, difVaso, showBE, be, beDia };
 }
 
 function closingText(c) {
@@ -248,25 +369,28 @@ function closingText(c) {
 
 function buildSummary(s, c) {
   const L = [];
+  const pv = (x) => (c.venta > 0 ? ` (${pct(x / c.venta)} de la venta)` : "");
   L.push("*Simulación fruta Nutrisco*");
-  L.push(`Vaso de ${fmt(c.ml)} ml a ${clp(s.pvp)} (neto ${clp(c.pvpNeto)} sin IVA)`);
-  L.push(`Receta: ${fmtDec(c.pulpa)} kg de fruta + ${fmtDec(c.agua)} L de agua = ${fmt(c.volMl)} ml`);
-  L.push(`Rinde ${fmtDec(c.vpk, 1)} vasos por kilo de fruta`);
+  L.push(`Preparación: bolsa de ${fmtDec(c.kgBolsa)} kg + ${fmtDec(c.agua)} L de agua = ${fmt(c.volMl)} ml`);
+  L.push(`Vaso de ${fmt(c.ml)} ml · rinde aprox. ${fmtDec(c.vasosBolsa, 1)} vasos por bolsa (${fmtDec(c.vpk, 1)} vasos/kg)`);
   L.push("");
-  L.push("*Costo neto por vaso*");
-  L.push(`• Proveedor actual: ${clp(c.costoVasoA)} (kilo ${clp(s.pA)})`);
-  L.push(`• Nutrisco: ${clp(c.costoVasoN)} (kilo ${clp(s.pN)})`);
-  L.push(`• Diferencia: ${clp(c.difVaso)} por vaso`);
+  L.push(`*Detalle por fruta (${c.rows.length})*`);
+  c.rows.forEach((r) => {
+    L.push(`*${r.nombre || "Fruta"}*`);
+    L.push(`• Kilo neto: Actual ${clp(r.pA)} · Nutrisco ${clp(r.pN)}`);
+    L.push(`• Vaso: PVP ${clp(r.pvp)} (neto ${clp(r.pvpNeto)})`);
+    L.push(`• Margen por vaso: Actual ${clp(r.mgA)} · Nutrisco ${clp(r.mgN)}`);
+    L.push(`• Margen %: Actual ${pct(r.mgAp)} → Nutrisco ${pct(r.mgNp)} (${pts(r.mgNp - r.mgAp)})`);
+    L.push(`• Costo extra: ${sclp(r.dif)} por vaso`);
+    L.push(`• Volumen: ${fmtDec(r.cajas)} cajas/mes = ${fmtDec(r.kilos)} kg, ${fmt(r.vasos)} vasos`);
+  });
   L.push("");
-  L.push("*Margen por vaso*");
-  L.push(`• Actual: ${pct(c.mgAp)} (${clp(c.mgA)})`);
-  L.push(`• Nutrisco: ${pct(c.mgNp)} (${clp(c.mgN)})`);
-  L.push("");
-  L.push(`*Proyección mensual* (${s.frutas} ${s.frutas === 1 ? "fruta" : "frutas"} × ${s.cajasFruta} cajas × ${fmtDec(c.kgCaja)} kg = ${fmtDec(c.kilos)} kg, ${fmt(c.vasos)} vasos)`);
-  L.push(`• Venta neta mensual (sin IVA): ${clp(c.venta)}, sobre ${fmt(c.vasos)} vasos a ${clp(c.pvpNeto)} netos c/u`);
-  L.push(`• Costo fruta actual: ${clp(c.costoA)}${c.venta > 0 ? ` (${pct(c.costoA / c.venta)} de la venta)` : ""}`);
-  L.push(`• Costo fruta Nutrisco: ${clp(c.costoN)}${c.venta > 0 ? ` (${pct(c.costoN / c.venta)} de la venta)` : ""}`);
-  L.push(`• Sobrecosto mensual: ${clp(c.sobre)}${c.venta > 0 ? ` (${pct(c.sobre / c.venta)} de la venta)` : ""}`);
+  L.push(`*Proyección mensual* (${fmt(c.bpc)} bolsas por caja)`);
+  L.push(`• Total: ${fmtDec(c.kilos)} kg · ${fmt(c.vasos)} vasos`);
+  L.push(`• Venta neta mensual (sin IVA): ${clp(c.venta)}`);
+  L.push(`• Costo fruta actual: ${clp(c.costoA)}${pv(c.costoA)}`);
+  L.push(`• Costo fruta Nutrisco: ${clp(c.costoN)}${pv(c.costoN)}`);
+  L.push(`• Sobrecosto mensual: ${clp(c.sobre)}${pv(c.sobre)}`);
   L.push("");
   L.push("*Punto de equilibrio*");
   L.push(closingText(c));
@@ -276,42 +400,51 @@ function buildSummary(s, c) {
 }
 
 /* ---------- Componentes ---------- */
-function Num({ id, value, onChange, prefix, suffix, min = 0, decimal = false }) {
-  const show = (v) => (decimal ? fmtDec(v) : fmt(v));
-  const raw = (v) => (decimal ? String(v).replace(".", ",") : String(v));
+function Num({ id, value, onChange, prefix, suffix, min = 0, decimal = false, full = false, label }) {
+  const safe = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const show = (v) => (decimal ? fmtDec(safe(v)) : fmt(safe(v)));
+  const raw = (v) => (decimal ? String(safe(v)).replace(".", ",") : String(safe(v)));
+  const parse = (str) => {
+    const t0 = String(str);
+    const n = decimal ? parseFloat(t0.replace(/\./g, "").replace(",", ".")) : parseInt(t0.replace(/\D/g, ""), 10);
+    return Number.isFinite(n) ? n : 0;
+  };
   const [t, setT] = useState(show(value));
   const focused = useRef(false);
-  useEffect(() => { if (!focused.current) setT(show(value)); }, [value]);
+  // Cada vez que cambia value (p. ej. al elegir otra fruta) se actualiza el texto visible.
+  // Solo se conserva lo que el usuario está escribiendo si ya representa ese mismo número ("1," o campo vacío).
+  useEffect(() => {
+    const v = safe(value);
+    setT((prev) => (focused.current ? (parse(prev) === v ? prev : raw(v)) : show(v)));
+  }, [value]);
   const handle = (e) => {
-    let d = e.target.value;
+    let d = e.target.value, n;
     if (decimal) {
       d = d.replace(/[^\d.,]/g, "").replace(/\./g, ",");
       const i = d.indexOf(",");
       if (i >= 0) d = d.slice(0, i + 1) + d.slice(i + 1).replace(/,/g, "").slice(0, 2);
       d = d.slice(0, 7);
-      setT(d);
-      const n = parseFloat(d.replace(",", "."));
-      if (!isNaN(n)) onChange(Math.max(min, n));
+      n = parseFloat(d.replace(",", "."));
     } else {
       d = d.replace(/\D/g, "").slice(0, 9);
-      setT(d);
-      if (d !== "") onChange(Math.max(min, parseInt(d, 10)));
+      n = parseInt(d, 10);
     }
+    setT(d);
+    onChange(Number.isFinite(n) ? n : 0);   // celda vacía = 0
   };
-  return html`<div class="inp">
+  const blur = () => {
+    focused.current = false;
+    let v = safe(value);
+    if (v < min) { v = min; onChange(v); }
+    setT(show(v));
+  };
+  return html`<div class=${"inp" + (full ? " full" : "")}>
     ${prefix && html`<span>${prefix}</span>`}
-    <input id=${id} class="num" type="text" inputMode=${decimal ? "decimal" : "numeric"} autoComplete="off" value=${t}
+    <input id=${id} class="num" type="text" inputMode=${decimal ? "decimal" : "numeric"} autoComplete="off" value=${t} aria-label=${label}
       onFocus=${(e) => { focused.current = true; setT(raw(value)); setTimeout(() => e.target.select(), 0); }}
-      onBlur=${() => { focused.current = false; setT(show(value)); }}
+      onBlur=${blur}
       onChange=${handle} />
     ${suffix && html`<span>${suffix}</span>`}
-  </div>`;
-}
-
-function Field({ id, label, hint, nut, ...rest }) {
-  return html`<div class=${"field" + (nut ? " nut" : "")}>
-    <label htmlFor=${id}>${label}${hint && html`<em>${hint}</em>`}</label>
-    <${Num} id=${id} ...${rest} />
   </div>`;
 }
 
@@ -324,21 +457,21 @@ function Alert() {
 
 function Chart({ c }) {
   const W = 360, base = 196, maxH = 140;
-  const max = Math.max(c.venta, c.costoA, c.costoN, 1);
-  const bars = [
-    { k: "venta", l1: "Venta neta", l2: "mensual", v: c.venta, col: "var(--bar-sales)", sub: "sin IVA" },
-    { k: "a", l1: "Costo fruta", l2: "actual", v: c.costoA, col: "var(--bar-actual)", sub: c.venta > 0 ? pct(c.costoA / c.venta) + " de la venta" : "" },
-    { k: "n", l1: "Costo fruta", l2: "Nutrisco", v: c.costoN, col: "var(--bar-nutrisco)", sub: c.venta > 0 ? pct(c.costoN / c.venta) + " de la venta" : "" },
-  ];
-  const bw = 78, xs = [22, 141, 260];
+  const bars = [{ k: "venta", l1: "Venta neta", l2: "mensual", v: c.venta, col: "var(--bar-sales)", sub: "sin IVA" }];
+  bars.push({ k: "a", l1: "Costo fruta", l2: "actual", v: c.costoA, col: "var(--bar-actual)", sub: c.venta > 0 ? pct(c.costoA / c.venta) + " de la venta" : "" });
+  bars.push({ k: "n", l1: "Costo fruta", l2: "Nutrisco", v: c.costoN, col: "var(--bar-nutrisco)", sub: c.venta > 0 ? pct(c.costoN / c.venta) + " de la venta" : "" });
+  const max = Math.max(...bars.map((b) => b.v), 1);
+  const n = bars.length, bw = n === 3 ? 78 : 96;
+  const gap = (W - 16 - n * bw) / (n + 1);
   return html`<svg class="chart" viewBox=${`0 0 ${W} 250`} role="img"
-      aria-label=${`Venta neta mensual sin IVA ${clp(c.venta)}; costo de fruta actual ${clp(c.costoA)}; costo de fruta Nutrisco ${clp(c.costoN)}`}>
+      aria-label=${"Gráfico de barras: " + bars.map((b) => `${b.l1} ${b.l2} ${clp(b.v)}`).join("; ")}>
     <line class="axis" x1="8" x2=${W - 8} y1=${base} y2=${base} />
     ${bars.map((b, i) => {
       const h = Math.max(2, (b.v / max) * maxH);
-      const cx = xs[i] + bw / 2;
+      const x = 8 + gap * (i + 1) + bw * i;
+      const cx = x + bw / 2;
       return html`<g key=${b.k}>
-        <rect x=${xs[i]} y=${base - h} width=${bw} height=${h} rx="6" fill=${b.col} />
+        <rect x=${x} y=${base - h} width=${bw} height=${h} rx="6" fill=${b.col} />
         <text class="val" x=${cx} y=${base - h - 8} textAnchor="middle">${clp(b.v)}</text>
         <text class="nm" x=${cx} y=${base + 18} textAnchor="middle">${b.l1}</text>
         <text class="nm" x=${cx} y=${base + 32} textAnchor="middle">${b.l2}</text>
@@ -348,16 +481,42 @@ function Chart({ c }) {
   </svg>`;
 }
 
-const DEFAULTS = { pA: 2800, pN: 3600, pvp: 3500, ml: 300, pulpa: 1, agua: 2, frutas: 2, cajasFruta: 4, kgCaja: 10 };
 
-function App() {
-  const [s, setS] = useState(DEFAULTS);
-  const set = (k) => (v) => setS((o) => ({ ...o, [k]: v }));
-  const c = calc(s);
-  const text = buildSummary(s, c);
+let rowSeq = 1;
+const newColId = () => "c" + rowSeq++;
+const PA_DEFAULT = 2800;
+const PVP_DEFAULT = 3500;
+
+function initialCols(catalog) {
+  return catalog.filter((f) => f.activa).slice(0, 1)
+    .map((f) => ({ id: newColId(), fruitId: f.id, nombre: f.nombre, pA: PA_DEFAULT, pN: Number(f.precio) || 0, pvp: PVP_DEFAULT, cajas: 4 }));
+}
+
+/* ---------- Pestaña Simulador ---------- */
+function TabSim({ s, set, setCols, catalog, c }) {
+  const active = catalog.filter((f) => f.activa);
+  const cols = s.cols;
+  const n = cols.length;
   const [copied, setCopied] = useState(false);
   const ta = useRef(null);
   const timer = useRef(null);
+  const text = buildSummary(s, c);
+  const waHref = "https://wa.me/?text=" + encodeURIComponent(text);
+
+  const upd = (id, patch) => setCols(cols.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  const pick = (id, fruitId) => {
+    const f = catalog.find((x) => x.id === fruitId && x.activa);
+    if (f) upd(id, { fruitId: f.id, nombre: f.nombre, pN: Number(f.precio) || 0 });
+    else upd(id, { fruitId: "", nombre: "" });
+  };
+  const add = () => {
+    if (n >= MAX_FRUTAS) return;
+    const unused = active.find((f) => !cols.some((r) => r.fruitId === f.id)) || active[0];
+    const last = cols[n - 1];
+    setCols([...cols, { id: newColId(), fruitId: unused ? unused.id : "", nombre: unused ? unused.nombre : "",
+      pA: last ? last.pA : PA_DEFAULT, pN: unused ? Number(unused.precio) || 0 : 3600, pvp: last ? last.pvp : PVP_DEFAULT, cajas: 4 }]);
+  };
+  const remove = (id) => { if (n > 1) setCols(cols.filter((r) => r.id !== id)); };
 
   const doCopy = async () => {
     let ok = false;
@@ -375,120 +534,125 @@ function App() {
     timer.current = setTimeout(() => setCopied(false), 2600);
   };
 
-  const mgHealthy = c.mgNp >= 0.6;
+  const nm = (r, i) => r.nombre || "Fruta " + (i + 1);
+
+  /* Filas de la matriz */
+  const mrows = [];
+  mrows.push({ k: "pA", label: "P. Actual", sub: "$/kg neto", cell: (r, i) =>
+    html`<td key=${r.id}><${Num} id=${"pA-" + r.id} full=${true} prefix="$" label=${nm(r, i) + ": precio kilo proveedor actual"} value=${r.pA} onChange=${(v) => upd(r.id, { pA: v })} /></td>` });
+  mrows.push({ k: "pN", label: "Nutrisco", sub: "$/kg neto", cell: (r, i) =>
+    html`<td key=${r.id} class="nut"><${Num} id=${"pN-" + r.id} full=${true} prefix="$" label=${nm(r, i) + ": precio kilo Nutrisco"} value=${r.pN} onChange=${(v) => upd(r.id, { pN: v })} /></td>` });
+  mrows.push({ k: "pvp", label: "PVP c/ IVA", sub: "$ por vaso", cell: (r, i) =>
+    html`<td key=${r.id}><${Num} id=${"pvp-" + r.id} full=${true} prefix="$" label=${nm(r, i) + ": PVP del vaso con IVA"} value=${r.pvp} onChange=${(v) => upd(r.id, { pvp: v })} /></td>` });
+  mrows.push({ k: "neto", cls: "hl", label: "P. s/ IVA", sub: "PVP ÷ 1,19", cell: (r) =>
+    html`<td key=${r.id}><div class="v num">${clp(r.pvpNeto)}</div></td>` });
+  mrows.push({ k: "sep1", sep: true });
+  mrows.push({ k: "mgdA", label: "Margen c/v Actual", sub: "$ por vaso", cell: (r) =>
+    html`<td key=${r.id}><div class="v num">${clp(r.mgA)}</div></td>` });
+  mrows.push({ k: "mgdN", label: "Margen c/v Nutrisco", sub: "$ por vaso", cell: (r) =>
+    html`<td key=${r.id}><div class="v nutc num">${clp(r.mgN)}</div></td>` });
+  mrows.push({ k: "mgA", label: "P. Actual", sub: "% margen", cell: (r) =>
+    html`<td key=${r.id}><div class="v num">${pct(r.mgAp)}</div></td>` });
+  mrows.push({ k: "mgN", label: "Nutrisco", sub: "% margen", cell: (r) =>
+    html`<td key=${r.id}><div class="v nutc num">${pct(r.mgNp)}</div></td>` });
+  mrows.push({ k: "baja", label: "Baja solo", sub: "puntos porcentuales", cell: (r) => {
+    const d = r.mgNp - r.mgAp;
+    return html`<td key=${r.id}><div class=${"v num " + (Math.abs(d) <= 0.05 ? "good" : "warn")}>${pts(d)}</div></td>`; } });
+  mrows.push({ k: "dif", cls: "big", label: "Dif. por vaso", sub: "sobrecosto Nutrisco", cell: (r) =>
+    html`<td key=${r.id}><span class=${"badge num" + (r.dif <= 0 ? " ok" : "")}>${sclp(r.dif)}</span></td>` });
+
+  /* Filas del RESUMEN */
+  const srows = [];
+  srows.push({ k: "cajas", label: "Cajas al mes", cell: (r, i) =>
+    html`<td key=${r.id}><${Num} id=${"cj-" + r.id} full=${true} suffix="cajas" label=${nm(r, i) + ": cajas al mes"} value=${r.cajas} onChange=${(v) => upd(r.id, { cajas: v })} /></td>`,
+    tot: html`<td class="tot"><div class="v num">${fmtDec(c.cajas)}</div></td>` });
+  srows.push({ k: "kg", label: "Kilos al mes", cell: (r) => html`<td key=${r.id}><div class="num">${fmtDec(r.kilos)} kg</div></td>`, tot: html`<td class="tot num">${fmtDec(c.kilos)} kg</td>` });
+  srows.push({ k: "vs", label: "Vasos al mes", cell: (r) => html`<td key=${r.id}><div class="num">${fmt(r.vasos)}</div></td>`, tot: html`<td class="tot num">${fmt(c.vasos)}</td>` });
+  srows.push({ k: "venta", cls: "hl", label: "Venta neta mensual", sub: "sin IVA · vasos × P. s/ IVA", cell: (r) =>
+    html`<td key=${r.id}><div class="v num">${clp(r.venta)}</div></td>`, tot: html`<td class="tot"><div class="v num">${clp(c.venta)}</div></td>` });
+  srows.push({ k: "cA", label: "Costo fruta Actual", sub: "mensual", cell: (r) => html`<td key=${r.id}><div class="num">${clp(r.costoA)}</div></td>`, tot: html`<td class="tot num">${clp(c.costoA)}</td>` });
+  srows.push({ k: "cN", label: "Costo fruta Nutrisco", sub: "mensual", cell: (r) => html`<td key=${r.id}><div class="num nutc" style=${{ fontWeight: 700, color: "var(--orange-strong)" }}>${clp(r.costoN)}</div></td>`,
+    tot: html`<td class="tot num" style=${{ color: "var(--orange-strong)" }}>${clp(c.costoN)}</td>` });
+  srows.push({ k: "sb", cls: "big", label: "Sobrecosto mensual", sub: "Nutrisco − Actual", cell: (r) => html`<td key=${r.id}><div class="v num">${clp(r.sobre)}</div></td>`, tot: html`<td class="tot"><div class="v nutc num">${clp(c.sobre)}</div></td>` });
+
   const closeWarn = c.sobre > 0 && c.mgN <= 0;
-  const showBE = c.sobre > 0 && c.mgN > 0;
-  const waHref = "https://wa.me/?text=" + encodeURIComponent(text);
+  const noVol = c.vasos <= 0;
 
-  return html`<div>
-    <header class="top"><div class="top-in">
-      <div class="brand">Nutrisco<small>Calculador de fruta · Proveedor actual vs. Nutrisco</small></div>
-      <span class="chip num">Vaso ${fmt(c.ml)} ml · PVP neto ${clp(c.pvpNeto)}</span>
-    </div></header>
+  return html`<div class="panel">
+    <section aria-label="Matriz comparativa">
+      <div class="mxwrap" tabIndex="0" role="region" aria-label="Matriz comparativa por fruta, desliza para ver más columnas">
+        <table class="mx">
+          <thead>
+            <tr>
+              <th class="lab" scope="col" style=${{ verticalAlign: "top" }}>
+                Comparativa por fruta
+              </th>
+              ${cols.map((r, i) => {
+                const known = active.some((f) => f.id === r.fruitId);
+                return html`<th class="colh" scope="col" key=${r.id}><div class="colh-in">
+                  <select class="sel" aria-label=${"Fruta de la columna " + (i + 1)} value=${r.fruitId} onChange=${(e) => pick(r.id, e.target.value)}>
+                    <option value="">Elegir fruta…</option>
+                    ${r.fruitId && !known && html`<option value=${r.fruitId}>${r.nombre} (fuera del catálogo)</option>`}
+                    ${active.map((f) => html`<option key=${f.id} value=${f.id}>${f.nombre}</option>`)}
+                  </select>
+                  ${n > 1 ? html`<button class="xbtn" onClick=${() => remove(r.id)} aria-label=${"Quitar " + nm(r, i)}>×</button>` : html`<span></span>`}
+                </div></th>`;
+              })}
+              ${n < MAX_FRUTAS && html`<th class="addcol" scope="col">
+                <button class="addbtn" onClick=${add} aria-label="Agregar otra fruta">+</button>
+              </th>`}
+            </tr>
+          </thead>
+          <tbody>
+            ${mrows.map((m) => m.sep
+              ? html`<tr class="sep" key=${m.k}><th class="lab" scope="row"></th>${cols.map((r) => html`<td key=${r.id}></td>`)}${n < MAX_FRUTAS && html`<td class="addfill"></td>`}</tr>`
+              : html`<tr class=${m.cls || ""} key=${m.k}><th class="lab" scope="row">${m.label}${m.sub && html`<small>${m.sub}</small>`}</th>${c.rows.map((r, i) => m.cell(r, i))}${n < MAX_FRUTAS && html`<td class="addfill"></td>`}</tr>`)}
+          </tbody>
+        </table>
+      </div>
+      <p class="foot" style=${{ marginTop: "8px" }}>Al elegir una fruta se carga su precio Nutrisco del catálogo; puedes editarlo por columna. Desliza hacia el lado para ver todas las frutas.</p>
+    </section>
 
-    <main class="page">
-      <section class="card controls" aria-label="Controles">
-        <h2 class="h">Controles rápidos</h2>
-        <div class="group">
-          <h3 class="group-t">Precio neto por kilo de fruta</h3>
-          <${Field} id="pA" label="Proveedor actual" value=${s.pA} onChange=${set("pA")} prefix="$" />
-          <${Field} id="pN" nut=${true} label="Nutrisco" value=${s.pN} onChange=${set("pN")} prefix="$" />
-        </div>
-        <div class="group">
-          <h3 class="group-t">Precio de venta del vaso</h3>
-          <${Field} id="pvp" label="PVP con IVA" value=${s.pvp} onChange=${set("pvp")} prefix="$" />
-          <div class="netbox num"><span>Valor neto sin IVA (PVP ÷ 1,19)</span><b>${clp(c.pvpNeto)}</b></div>
-        </div>
-        <div class="group">
-          <h3 class="group-t">Receta y rendimiento</h3>
-          <${Field} id="pulpa" label="Kilos de pulpa/fruta" hint="1 kg = 1.000 ml" value=${s.pulpa} onChange=${set("pulpa")} suffix="kg" decimal=${true} min=${0.1} />
-          <${Field} id="agua" label="Litros de agua" hint="1 L = 1.000 ml" value=${s.agua} onChange=${set("agua")} suffix="L" decimal=${true} />
-          <${Field} id="ml" label="Tamaño del vaso" value=${s.ml} onChange=${set("ml")} suffix="ml" min=${1} />
-          <div class="yield num" role="status">
-            <div class="y1">Rinde <b>${fmt(c.volMl)} ml</b> totales = <b>${fmtDec(c.vpk, 1)} vasos por kilo</b> de fruta</div>
-            <div class="y2">${fmt(c.volMl)} ml ÷ vaso de ${fmt(c.ml)} ml = ${fmtDec(c.vasosReceta, 1)} vasos por receta</div>
-          </div>
-        </div>
-        <div class="group">
-          <h3 class="group-t">Volumen mensual del cliente</h3>
-          <${Field} id="frutas" label="Cantidad de frutas" value=${s.frutas} onChange=${set("frutas")} />
-          <${Field} id="cajas" label="Cajas al mes por fruta" value=${s.cajasFruta} onChange=${set("cajasFruta")} />
-          <${Field} id="kg" label="Kilos por caja" hint="Cambia si usa otro formato" value=${s.kgCaja} onChange=${set("kgCaja")} suffix="kg" decimal=${true} min=${1} />
-          <div class="volume num">
-            <b>${fmt(c.cajas)} cajas</b> · <b>${fmtDec(c.kilos)} kg</b> · <b>${fmt(c.vasos)} vasos</b> al mes
-          </div>
-        </div>
-      </section>
+    <section class="resumen" aria-label="Resumen">
+      <h2 class="res-t">RESUMEN</h2>
+      ${noVol && html`<div class="verdict warn" role="status"><${Alert} /><span>Ingresa las cajas al mes de cada fruta para ver la proyección.</span></div>`}
+      <div class="bpc">
+        <label htmlFor="bpc">Bolsas por caja</label>
+        <${Num} id="bpc" suffix="bolsas" value=${s.bolsasCaja} onChange=${set("bolsasCaja")} min=${1} />
+        <small>Cambia según el formato de caja del cliente. Kilos = cajas × bolsas × kilos por bolsa.</small>
+      </div>
 
-      <div class="col">
-        <section class="card" aria-label="Margen del cliente">
-          <h2 class="h">Margen del cliente por vaso</h2>
-          <div class="mg">
-            <div class="mg-col">
-              <div class="who">Proveedor actual</div>
-              <div class="big num">${pct(c.mgAp)}</div>
-              <div class="meter"><i style=${{ width: Math.max(0, Math.min(100, c.mgAp * 100)) + "%" }}></i></div>
-              <div class="sub num">${clp(c.mgA)} por vaso</div>
-            </div>
-            <div class="mg-col nut">
-              <div class="who">Nutrisco</div>
-              <div class="big num">${pct(c.mgNp)}</div>
-              <div class="meter"><i style=${{ width: Math.max(0, Math.min(100, c.mgNp * 100)) + "%" }}></i></div>
-              <div class="sub num">${clp(c.mgN)} por vaso</div>
-            </div>
-          </div>
-          <div class=${"verdict" + (mgHealthy ? "" : " warn")} role="status">
-            ${mgHealthy ? html`<${Check} />` : html`<${Alert} />`}
-            <span class="num">${mgHealthy
-              ? `Baja solo ${pts(Math.abs(c.mgAp - c.mgNp))} y el margen sigue altísimo.`
-              : `Atención: con estos valores el margen cae a ${pct(c.mgNp)}.`}</span>
-          </div>
-        </section>
+      <div class="mxwrap" tabIndex="0" role="region" aria-label="Proyección mensual por fruta">
+        <table class="mx">
+          <thead><tr>
+            <th class="lab" scope="col">Proyección mensual</th>
+            ${cols.map((r, i) => html`<th scope="col" key=${r.id}><span class="v" style=${{ fontSize: "15px" }}>${nm(r, i)}</span></th>`)}
+            <th scope="col" class="tot"><span class="v" style=${{ fontSize: "15px" }}>Total</span></th>
+          </tr></thead>
+          <tbody>
+            ${srows.map((m) => html`<tr class=${m.cls || ""} key=${m.k}><th class="lab" scope="row">${m.label}${m.sub && html`<small>${m.sub}</small>`}</th>${c.rows.map((r, i) => m.cell(r, i))}${m.tot}</tr>`)}
+          </tbody>
+        </table>
+      </div>
+      <p class="venta-note num">Venta neta mensual (sin IVA): <b>${clp(c.venta)}</b>, calculada sobre <b>${fmt(c.vasos)} vasos</b> al mes por el precio neto de cada vaso (PVP ÷ 1,19). Es contra lo que se comparan los costos de la fruta.</p>
 
-        <section class="card" aria-label="Diferencia por vaso">
-          <h2 class="h">Lo que cambia por cada vaso</h2>
-          <div class="diff">
-            <div class="big num">${c.difVaso > 0 ? "+" : ""}${clp(c.difVaso)}</div>
-            <div class="lbl">de costo extra por vaso con fruta Nutrisco</div>
-          </div>
-          <div class="pvp-bar" aria-hidden="true"><i style=${{ width: Math.max(0, Math.min(100, (Math.abs(c.difVaso) / Math.max(1, s.pvp)) * 100)) + "%" }}></i></div>
-          <div class="pvp-legend num"><span>${clp(Math.abs(c.difVaso))} extra</span><span>Vendes el vaso a ${clp(s.pvp)}</span></div>
-          <p class="diff-note num">Equivale a <b>${pct(Math.abs(c.difVaso) / Math.max(1, s.pvp))}</b> del precio de venta.</p>
-        </section>
-
-        <section class=${"card close" + (closeWarn ? " warn" : "")} aria-label="Punto de equilibrio">
-          <h2 class="h">Argumento de cierre · Punto de equilibrio</h2>
-          ${showBE && html`<div class="close-top">
-            <span class="big num">${fmt(c.be)}</span><span class="unit">vasos extra al mes</span>
+      ${html`<div class=${"close" + (closeWarn ? " warn" : "")} role="region" aria-label="Punto de equilibrio">
+            <h3 class="h">Argumento de cierre · Punto de equilibrio</h3>
+            ${c.showBE && html`<div class="close-top"><span class="big num">${fmt(c.be)}</span><span class="unit">vasos extra al mes</span></div>`}
+            <p class="msg num">${c.showBE
+              ? html`Con vender solo <mark>${c.be === 1 ? "1 vaso más" : `${fmt(c.be)} vasos más`} al mes</mark> (menos de ${c.beDia} al día), pagas el 100% de la diferencia por fruta premium.`
+              : closingText(c)}</p>
+            ${c.showBE && html`<p class="how num">Sobrecosto total mensual ${clp(c.sobre)} ÷ margen promedio por vaso Nutrisco ${clp(c.mgN)}.
+              Son ${pct(c.be / Math.max(1, c.vasos))} de los ${fmt(c.vasos)} vasos que ya vende al mes (mes de ${DIAS_MES} días).</p>`}
           </div>`}
-          <p class="msg num">${showBE
-            ? html`Con vender solo <mark>${c.be === 1 ? "1 vaso más" : `${fmt(c.be)} vasos más`} al mes</mark> (menos de ${c.beDia} al día), pagas el 100% de la diferencia por fruta premium.`
-            : closingText(c)}</p>
-          ${showBE && html`<p class="how num">Sobrecosto mensual ${clp(c.sobre)} ÷ margen por vaso Nutrisco ${clp(c.mgN)}.
-            Son ${pct(c.be / Math.max(1, c.vasos))} de los ${fmt(c.vasos)} vasos que ya vende al mes (mes de ${DIAS_MES} días).</p>`}
-        </section>
 
-        <section class="card" aria-label="Resumen mensual">
-          <h2 class="h">Resumen mensual</h2>
-          <div class="venta num">
-            <div class="v-l">Venta neta mensual (sin IVA)</div>
-            <div class="v-n">${clp(c.venta)}</div>
-            <div class="v-d">Calculada sobre <b>${fmt(c.vasos)} vasos</b> a <b>${clp(c.pvpNeto)} netos</b> c/u (PVP ${clp(s.pvp)} ÷ 1,19). Es lo que el cliente factura por la fruta, y contra eso se comparan los costos.</div>
-          </div>
+      <div class="res-grid">
+        <div class="card">
+          <h3 class="h">Venta neta vs. costo de la fruta</h3>
           <${Chart} c=${c} />
-          <div class="table-wrap"><table class="num">
-            <thead><tr><th></th><th>Actual</th><th class="nutc">Nutrisco</th></tr></thead>
-            <tbody>
-              <tr class="base"><td>Venta neta mensual (sin IVA)<small>${fmt(c.vasos)} vasos × ${clp(c.pvpNeto)}</small></td><td>${clp(c.venta)}</td><td>${clp(c.venta)}</td></tr>
-              <tr><td>Kilos de fruta al mes</td><td>${fmtDec(c.kilos)} kg</td><td class="nutc">${fmtDec(c.kilos)} kg</td></tr>
-              <tr><td>Costo de la fruta</td><td>${clp(c.costoA)}</td><td class="nutc">${clp(c.costoN)}</td></tr>
-              <tr><td>Costo como % de la venta neta</td><td>${c.venta > 0 ? pct(c.costoA / c.venta) : "-"}</td><td class="nutc">${c.venta > 0 ? pct(c.costoN / c.venta) : "-"}</td></tr>
-              <tr class="hl"><td>Sobrecosto mensual</td><td></td><td>${clp(c.sobre)}</td></tr>
-            </tbody>
-          </table></div>
-        </section>
-
-        <section class="card actions" aria-label="Compartir">
+        </div>
+        <div class="card actions" aria-label="Compartir por WhatsApp">
+          <h3 class="h">Compartir por WhatsApp</h3>
           <button class=${"btn" + (copied === "ok" ? " done" : "")} onClick=${doCopy}>
             ${copied === "ok" ? "¡Resumen copiado!" : "Copiar resumen para WhatsApp"}
           </button>
@@ -499,14 +663,128 @@ function App() {
             <summary>Ver texto del resumen</summary>
             <textarea ref=${ta} readOnly value=${text} aria-label="Texto del resumen"></textarea>
           </details>
-          <p class="foot">Montos netos en pesos chilenos. PVP neto = PVP ÷ 1,19.</p>
-        </section>
+          <p class="foot">Montos netos en pesos chilenos. IVA 19%.</p>
+        </div>
       </div>
-    </main>
+    </section>
+  </div>`;
+}
+
+/* ---------- Pestaña 3 ---------- */
+function TabCat({ catalog, setCatalog }) {
+  const [msg, setMsg] = useState("");
+  const [codeBox, setCodeBox] = useState("");
+  const dirty = sigOf(catalog) !== DEFAULT_SIG;
+  const upd = (id, patch) => setCatalog(catalog.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+  const add = () => setCatalog([...catalog, { id: "f" + Date.now().toString(36), nombre: "Nueva fruta", precio: 3000, activa: true }]);
+  const del = (id) => setCatalog(catalog.filter((f) => f.id !== id));
+  const reset = () => { clearSavedCatalog(); setCatalog(DEFAULT_FRUITS.map((f) => ({ ...f }))); setMsg("Catálogo restablecido a los precios oficiales de este archivo."); };
+
+  const download = () => {
+    const out = buildStandaloneHtml(catalog);
+    if (!out) { setMsg("No se pudo armar el archivo. Intenta de nuevo."); return; }
+    try {
+      const url = URL.createObjectURL(new Blob([out], { type: "text/html;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = "index.html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setMsg("Descarga iniciada: index.html. Si no aparece, usa «Copiar código HTML».");
+    } catch (e) { setMsg("Tu navegador bloqueó la descarga. Usa «Copiar código HTML»."); }
+  };
+  const copyCode = async () => {
+    const out = buildStandaloneHtml(catalog);
+    if (!out) { setMsg("No se pudo armar el archivo."); return; }
+    try { await navigator.clipboard.writeText(out); setMsg("Código copiado. Pégalo en tu archivo index.html y súbelo a GitHub."); setCodeBox(""); }
+    catch (e) { setCodeBox(out); setMsg("No se pudo copiar solo. Selecciona el texto de abajo y cópialo."); }
+  };
+
+  return html`<div class="panel" style=${{ paddingTop: 0 }}>
+    <section class="card" aria-label="Catálogo de frutas">
+      <h2 class="h">Catálogo de frutas y precios netos Nutrisco</h2>
+      <p class="foot" style=${{ marginBottom: "10px" }}>Solo las frutas Activas aparecen en el desplegable del Simulador. Los cambios se guardan en este dispositivo. Los precios de ejemplo deben reemplazarse por los oficiales.</p>
+      <div class="fhead"><span>Fruta</span><span>Precio neto Nutrisco ($/kg)</span><span>Estado</span><span></span></div>
+      ${catalog.map((f) => html`<div class="frow" key=${f.id}>
+        <input class="txt" type="text" aria-label="Nombre de la fruta" value=${f.nombre} onChange=${(e) => upd(f.id, { nombre: e.target.value })} />
+        <${Num} id=${"cp-" + f.id} full=${true} prefix="$" suffix="/kg" label=${"Precio de " + f.nombre} value=${f.precio} onChange=${(v) => upd(f.id, { precio: v })} />
+        <select class="sel" aria-label=${"Estado de " + f.nombre} value=${f.activa ? "1" : "0"} onChange=${(e) => upd(f.id, { activa: e.target.value === "1" })}>
+          <option value="1">Activa</option><option value="0">Inactiva</option>
+        </select>
+        <button class="x" onClick=${() => del(f.id)} aria-label=${"Eliminar " + f.nombre}>Eliminar</button>
+      </div>`)}
+      <div class="actions" style=${{ marginTop: "12px" }}>
+        <button class="btn ghost" onClick=${add}>+ Agregar fruta</button>
+      </div>
+    </section>
+
+    <section class="card actions" aria-label="Publicar precios">
+      <h2 class="h">Publicar precios oficiales</h2>
+      <div><span class=${"status " + (dirty ? "pend" : "ok")} role="status">${dirty ? "Hay cambios sin publicar" : "Igual al catálogo oficial de este archivo"}</span></div>
+      <button class="btn" onClick=${download}>Descargar versión actualizada (.html)</button>
+      <ol class="steps">
+        <li>Edita los precios y estados de arriba.</li>
+        <li>Toca «Descargar versión actualizada (.html)». El archivo se llama index.html.</li>
+        <li>Súbelo a GitHub reemplazando el index.html anterior. Los vendedores verán los nuevos precios al abrir la página.</li>
+      </ol>
+      <button class="btn ghost" onClick=${copyCode}>Copiar código HTML</button>
+      <button class="btn ghost" onClick=${reset}>Restablecer a los precios oficiales</button>
+      ${msg && html`<p class="foot" role="status">${msg}</p>`}
+      ${codeBox && html`<textarea readOnly value=${codeBox} aria-label="Código HTML" style=${{ width: "100%", minHeight: "140px" }} onFocus=${(e) => e.target.select()}></textarea>`}
+      <p class="foot">En algunas vistas previas (por ejemplo dentro de Claude) el navegador bloquea las descargas. Funciona al abrir la página desde GitHub Pages o desde el archivo .html.</p>
+    </section>
+  </div>`;
+}
+
+
+/* ---------- App ---------- */
+function App() {
+  const [catalog, setCatalogRaw] = useState(loadCatalog);
+  const setCatalog = (l) => { setCatalogRaw(l); saveCatalog(l); };
+  const [s, setS] = useState(() => ({
+    kgBolsa: 1, agua: 2, ml: 300, bolsasCaja: 10,
+    cols: initialCols(loadCatalog()),
+  }));
+  const set = (k) => (v) => setS((o) => ({ ...o, [k]: v }));
+  const setCols = (r) => setS((o) => ({ ...o, cols: r }));
+  const [tab, setTab] = useState("sim");
+  const c = calcAll(s);
+  const go = (t) => { setTab(t); try { window.scrollTo({ top: 0 }); } catch (e) {} };
+  const tabs = [
+    { k: "sim", long: "Simulador", short: "Simulador" },
+    { k: "cat", long: "Mantenedor de Frutas y Precios", short: "Frutas y precios" },
+  ];
+
+  return html`<div>
+    <header class="top"><div class="wrapin">
+      <div class="brand">Nutrisco<small>Calculador de fruta</small></div>
+      <div class="tablist" role="tablist" aria-label="Secciones">
+        ${tabs.map((t) => html`<button key=${t.k} class="tab" role="tab" id=${"tab-" + t.k} aria-selected=${tab === t.k ? "true" : "false"} aria-controls="panel"
+          onClick=${() => go(t.k)}><span class="long">${t.long}</span><span class="short">${t.short}</span></button>`)}
+      </div>
+    </div></header>
+
+    ${tab === "sim" && html`<section class="prep" aria-label="Preparación y Rendimiento"><div class="wrapin">
+      <div class="prep-fields">
+        <div class="mini"><label htmlFor="kgb">Kilo x bolsa</label><${Num} id="kgb" decimal=${true} suffix="kg" value=${s.kgBolsa} onChange=${set("kgBolsa")} min=${0.1} /></div>
+        <div class="mini"><label htmlFor="agua">Litros agua</label><${Num} id="agua" decimal=${true} suffix="L" value=${s.agua} onChange=${set("agua")} /></div>
+        <div class="mini"><label htmlFor="ml">Tamaño vaso</label><${Num} id="ml" suffix="ml" value=${s.ml} onChange=${set("ml")} min=${1} /></div>
+      </div>
+      <div class="prep-res num" role="status">
+        <div class="pr-big">Rinde aprox. <em>${fmtDec(c.vasosBolsa, 1)}</em> vasos</div>
+        <div class="pr-sub">${fmtDec(c.vpk, 1)} vasos/kg · ${fmt(c.volMl)} ml totales</div>
+      </div>
+    </div></section>`}
+
+    <div class="wrapin">
+      <main id="panel" role="tabpanel" aria-labelledby=${"tab-" + tab}>
+        ${tab === "sim" && html`<${TabSim} s=${s} set=${set} setCols=${setCols} catalog=${catalog} c=${c} />`}
+        ${tab === "cat" && html`<${TabCat} catalog=${catalog} setCatalog=${setCatalog} />`}
+      </main>
+    </div>
   </div>`;
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${App} />`);
 </script>
-
-</body></html>
+</body>
+</html>
